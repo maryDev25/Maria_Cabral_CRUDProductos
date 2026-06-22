@@ -1,0 +1,96 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org"
+      th:replace="~{layout :: layout('Productos', ~{::body-content})}">
+<body>
+<div th:fragment="body-content">
+    <h1 style="margin-bottom:20px">Gestión de Productos</h1>
+
+    <div th:if="${exito}"  class="alert success" th:text="${exito}"></div>
+    <div th:if="${error}"  class="alert error"   th:text="${error}"></div>
+
+    <a href="/productos/nuevo" class="btn" style="margin-bottom:16px">+ Nuevo Producto</a>
+    <a href="/categorias"      class="btn btn-sec" style="margin-bottom:16px">Categorías</a>
+
+    <!-- Filtros -->
+    <form method="get" action="/productos"
+          style="background:var(--surface);padding:16px;border-radius:10px;margin:16px 0;display:flex;flex-wrap:wrap;gap:10px;align-items:flex-end">
+        <div>
+            <label style="display:block;font-size:13px;margin-bottom:4px">Nombre</label>
+            <input type="text" name="nombre" th:value="${filtroNombre}"
+                   placeholder="Buscar..." style="padding:7px 10px;border:1px solid var(--border);border-radius:6px;background:var(--input-bg);color:var(--text)">
+        </div>
+        <div>
+            <label style="display:block;font-size:13px;margin-bottom:4px">Categoría</label>
+            <select name="catId" style="padding:7px 10px;border:1px solid var(--border);border-radius:6px;background:var(--input-bg);color:var(--text)">
+                <option value="">Todas</option>
+                <option th:each="c : ${categorias}" th:value="${c.id}" th:text="${c.nombreCategoria}"
+                        th:selected="${filtroCatId != null and filtroCatId == c.id}"></option>
+            </select>
+        </div>
+        <div>
+            <label style="display:block;font-size:13px;margin-bottom:4px">
+                Precio: <span id="rangeLabel">0 – 50000000</span>
+            </label>
+            <div style="display:flex;align-items:center;gap:8px">
+                <input type="range" id="sliderMin" min="0" max="50000000" step="10"
+                       th:value="${filtroPrecMin != null ? filtroPrecMin : 0}"
+                       style="width:100px" oninput="updateRange()">
+                <input type="range" id="sliderMax" min="0" max="50000000" step="10"
+                       th:value="${filtroPrecMax != null ? filtroPrecMax : 50000000}"
+                       style="width:100px" oninput="updateRange()">
+                <input type="hidden" name="precMin" id="precMin" th:value="${filtroPrecMin}">
+                <input type="hidden" name="precMax" id="precMax" th:value="${filtroPrecMax}">
+            </div>
+        </div>
+        <div>
+            <label style="display:block;font-size:13px;margin-bottom:4px">Desde</label>
+            <input type="date" name="desde" th:value="${filtroDesde}"
+                   style="padding:7px;border:1px solid var(--border);border-radius:6px;background:var(--input-bg);color:var(--text)">
+        </div>
+        <div>
+            <label style="display:block;font-size:13px;margin-bottom:4px">Hasta</label>
+            <input type="date" name="hasta" th:value="${filtroHasta}"
+                   style="padding:7px;border:1px solid var(--border);border-radius:6px;background:var(--input-bg);color:var(--text)">
+        </div>
+        <button type="submit" class="btn">Filtrar</button>
+        <a href="/productos" class="btn btn-sec">Limpiar</a>
+    </form>
+
+    <table>
+        <thead>
+        <tr><th>#</th><th>Nombre</th><th>Precio</th><th>Categorías</th><th>Fecha de carga</th><th>Acciones</th></tr>
+        </thead>
+        <tbody>
+        <tr th:if="${#lists.isEmpty(productos)}">
+            <td colspan="6" style="text-align:center;color:var(--muted);padding:30px">Sin productos.</td>
+        </tr>
+        <tr th:each="p : ${productos}">
+            <td th:text="${p.id}"></td>
+            <td th:text="${p.nombreProducto}"></td>
+            <td th:text="${'Gs. ' + #numbers.formatDecimal(p.precio,1,'POINT',0,'COMMA')}"></td>
+            <td>
+                <span class="cat-badge" th:each="c : ${p.categorias}" th:text="${c.nombreCategoria}"></span>
+            </td>
+            <td th:text="${#temporals.format(p.fechaCarga,'dd/MM/yyyy HH:mm')}"></td>
+            <td>
+                <a th:href="@{/productos/editar/{id}(id=${p.id})}" class="btn btn-sm">Editar</a>
+                <a th:href="@{/productos/eliminar/{id}(id=${p.id})}" class="btn btn-sm btn-danger"
+                   onclick="return confirm('¿Eliminar este producto?')">Eliminar</a>
+            </td>
+        </tr>
+        </tbody>
+    </table>
+
+    <script>
+        function updateRange() {
+          const min = parseInt(document.getElementById('sliderMin').value);
+          const max = parseInt(document.getElementById('sliderMax').value);
+          document.getElementById('rangeLabel').textContent = min.toLocaleString() + ' – ' + max.toLocaleString();
+          document.getElementById('precMin').value = min;
+          document.getElementById('precMax').value = max;
+        }
+        updateRange();
+    </script>
+</div>
+</body>
+</html>

@@ -1,0 +1,38 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org"
+      th:replace="~{layout :: layout('Categorías', ~{::body-content})}">
+<body>
+<div th:fragment="body-content" style="align-content:center;">
+    <h1 style="margin-bottom:20px">Categorías</h1>
+    <a href="/productos" class="btn btn-sec" style="margin-bottom:16px">← Volver</a>
+
+    <div th:if="${exito}" class="alert success" th:text="${exito}"></div>
+    <div th:if="${error}" class="alert error"   th:text="${error}"></div>
+
+    <form method="post" action="/categorias"
+          style="background:var(--surface);padding:20px;border-radius:10px;max-width:400px;margin-bottom:20px">
+        <label style="font-weight:bold;display:block;margin-bottom:6px">Nueva categoría *</label>
+        <input type="text" name="nombreCategoria" required placeholder="Ej: Tecnología"
+               style="width:100%;padding:8px 12px;border:1px solid var(--border);border-radius:6px;background:var(--input-bg);color:var(--text);margin-bottom:12px">
+        <button type="submit" class="btn">Agregar</button>
+    </form>
+
+    <div style="max-width:400px; max-height: 250px; overflow-y: auto; border: 1px solid var(--border); border-radius: 8px;">
+        <table style="width:100%; border-collapse: collapse; margin: 0;">
+            <thead style="position: sticky; top: 0; background: var(--surface); z-index: 1;">
+            <tr>
+                <th style="padding: 10px; text-align: left;">#</th>
+                <th style="padding: 10px; text-align: left;">Nombre</th>
+            </tr>
+            </thead>
+            <tbody>
+            <tr th:each="c : ${categorias}" style="border-top: 1px solid var(--border);">
+                <td th:text="${c.id}" style="padding: 10px;"></td>
+                <td th:text="${c.nombreCategoria}" style="padding: 10px;"></td>
+            </tr>
+            </tbody>
+        </table>
+    </div>
+</div>
+</body>
+</html>

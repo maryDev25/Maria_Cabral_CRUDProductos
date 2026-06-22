@@ -1,0 +1,73 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org"
+      th:replace="~{layout :: layout('Formulario Producto', ~{::body-content})}">
+<body>
+<div th:fragment="body-content">
+    <h1 th:text="${producto.id == null ? 'Nuevo Producto' : 'Editar Producto'}" style="margin-bottom:20px"></h1>
+
+    <div th:if="${error}" class="alert error" th:text="${error}"></div>
+
+    <form method="post" action="/productos/guardar" id="frmProducto"
+          style="background:var(--surface);padding:24px;border-radius:10px;max-width:560px">
+        <input type="hidden" name="id" th:value="${producto.id}">
+
+        <div style="margin-bottom:16px, margin-left:20px">
+            <label style="display:block;font-weight:bold;margin-bottom:4px">Nombre del producto *</label>
+            <input type="text" name="nombreProducto" id="nombre"
+                   th:value="${producto.nombreProducto}" required
+                   style="width:100%;padding:8px 12px;border:1px solid var(--border);border-radius:6px;background:var(--input-bg);color:var(--text)">
+            <span style="color:var(--danger);font-size:12px" th:errors="${producto.nombreProducto}"></span>
+            <span style="color:var(--danger);font-size:12px" id="err-nombre"></span>
+        </div>
+
+        <div style="margin-bottom:16px">
+            <label style="display:block;font-weight:bold;margin-bottom:4px">Precio *</label>
+            <input type="number" name="precio" id="precio" step="0.01" min="0.01"
+                   th:value="${producto.precio}" required
+                   style="width:100%;padding:8px 12px;border:1px solid var(--border);border-radius:6px;background:var(--input-bg);color:var(--text)">
+            <span style="color:var(--danger);font-size:12px" th:errors="${producto.precio}"></span>
+            <span style="color:var(--danger);font-size:12px" id="err-precio"></span>
+        </div>
+
+        <div style="margin-bottom:20px">
+            <label style="display:block;font-weight:bold;margin-bottom:4px">
+                Categorías * <small style="font-weight:normal;color:var(--muted)">(Ctrl+clic para selección múltiple)</small>
+            </label>
+            <select name="catIds" id="catIds" multiple required size="6"
+                    style="width:100%;padding:8px;border:1px solid var(--border);border-radius:6px;background:var(--input-bg);color:var(--text)">
+                <option th:each="c : ${categorias}"
+                        th:value="${c.id}"
+                        th:text="${c.nombreCategoria}"
+                        th:selected="${catIdsSeleccionados != null and catIdsSeleccionados.contains(c.id)}">
+                </option>
+            </select>
+            <span style="color:var(--danger);font-size:12px" id="err-cat"></span>
+        </div>
+
+        <div style="display:flex;gap:10px">
+            <button type="submit" class="btn"
+                    th:text="${producto.id == null ? 'Guardar' : 'Actualizar'}"></button>
+            <a href="/productos" class="btn btn-sec">Cancelar</a>
+        </div>
+    </form>
+
+    <script>
+        document.getElementById('frmProducto').addEventListener('submit', function(e) {
+          let ok = true;
+          document.getElementById('err-nombre').textContent = '';
+          document.getElementById('err-precio').textContent = '';
+          document.getElementById('err-cat').textContent    = '';
+
+          const nombre = document.getElementById('nombre').value.trim();
+          const precio = parseFloat(document.getElementById('precio').value);
+          const cats   = Array.from(document.getElementById('catIds').selectedOptions);
+
+          if (!nombre) { document.getElementById('err-nombre').textContent = 'El nombre es obligatorio.'; ok=false; }
+          if (isNaN(precio) || precio <= 0) { document.getElementById('err-precio').textContent = 'Precio inválido.'; ok=false; }
+          if (cats.length === 0) { document.getElementById('err-cat').textContent = 'Selecciona al menos una categoría.'; ok=false; }
+          if (!ok) e.preventDefault();
+        });
+    </script>
+</div>
+</body>
+</html>
